@@ -1,0 +1,60 @@
+<ui:FluentWindow x:Class="ClipboardAccessControl.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="剪贴板访问审批" Icon="Assets/icon.ico"
+                 Height="520" Width="820" MinHeight="360" MinWidth="620"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica">
+    <Grid Background="{DynamicResource ApplicationBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0"
+                     Title="剪贴板访问审批"
+                     Icon="Assets/icon.ico"
+                     ShowMaximize="True"
+                     ShowMinimize="True" />
+
+        <Border Grid.Row="1" Padding="12,8,12,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button x:Name="ToggleHookButton"
+                           Content="停止注入"
+                           Appearance="Primary"
+                           MinWidth="92"
+                           Margin="0,0,8,0"
+                           Click="ToggleHookButton_Click" />
+                <ui:Button Content="退出"
+                           Appearance="Secondary"
+                           MinWidth="76"
+                           Click="ExitButton_Click" />
+            </StackPanel>
+        </Border>
+
+        <ui:Card x:Name="LogCard"
+                 Grid.Row="2"
+                 Margin="12,0,12,12"
+                 Padding="10"
+                 VerticalAlignment="Stretch">
+            <Grid Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=ui:Card}}"
+                  MinHeight="0">
+                <ui:TextBox x:Name="LogTextBox"
+                            FontFamily="Consolas"
+                            FontSize="12"
+                            IsReadOnly="True"
+                            IsReadOnlyCaretVisible="False"
+                            Focusable="False"
+                            IsTabStop="False"
+                            AcceptsReturn="True"
+                            TextWrapping="NoWrap"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch"
+                            VerticalScrollBarVisibility="Auto"
+                            HorizontalScrollBarVisibility="Auto" />
+            </Grid>
+        </ui:Card>
+    </Grid>
+</ui:FluentWindow>

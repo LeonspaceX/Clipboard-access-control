@@ -1,0 +1,176 @@
+<ui:FluentWindow x:Class="ClipboardAccessControl.App.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="设置" Icon="Assets/icon.ico"
+                 Width="620" Height="520"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica">
+    <Grid Background="{DynamicResource ApplicationBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0"
+                     Title="设置"
+                     Icon="Assets/icon.ico"
+                     ShowMaximize="False"
+                     ShowMinimize="False" />
+
+        <ui:Card Grid.Row="1" Margin="14,8,14,12" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="18" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="10" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="12" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="审批时显示的程序名"
+                           VerticalAlignment="Center"
+                           Margin="0,0,12,0" />
+                <ComboBox x:Name="DisplayModeComboBox" Grid.Column="1" MinWidth="180">
+                    <ComboBoxItem Content="exe 名" Tag="ExeName" />
+                    <ComboBoxItem Content="应用程序描述" Tag="Description" />
+                </ComboBox>
+
+                <TextBlock Grid.Row="2" Text="主题" VerticalAlignment="Center" />
+                <ComboBox x:Name="ThemeModeComboBox"
+                          Grid.Row="2"
+                          Grid.Column="1"
+                          MinWidth="180"
+                          SelectionChanged="ThemeModeComboBox_SelectionChanged">
+                    <ComboBoxItem Content="跟随系统" Tag="System" />
+                    <ComboBoxItem Content="浅色模式" Tag="Light" />
+                    <ComboBoxItem Content="深色模式" Tag="Dark" />
+                </ComboBox>
+
+                <ui:Button Grid.Row="4"
+                           Grid.Column="1"
+                           Content="清空记住的选择"
+                           Appearance="Secondary"
+                           HorizontalAlignment="Left"
+                           Click="ClearRememberedChoicesButton_Click" />
+
+                <Grid Grid.Row="6" Grid.ColumnSpan="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="白名单" FontWeight="SemiBold" />
+                        <Border Grid.Row="2"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <ListBox x:Name="WhiteListBox"
+                                     SelectionMode="Extended"
+                                     MinHeight="120"
+                                     BorderThickness="0" />
+                        </Border>
+                        <ui:Button Grid.Row="4"
+                                   Content="移除"
+                                   Appearance="Secondary"
+                                   HorizontalAlignment="Right"
+                                   MinWidth="72"
+                                   Click="RemoveWhiteListButton_Click" />
+                    </Grid>
+
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="黑名单" FontWeight="SemiBold" />
+                        <Border Grid.Row="2"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <ListBox x:Name="BlackListBox"
+                                     SelectionMode="Extended"
+                                     MinHeight="120"
+                                     BorderThickness="0" />
+                        </Border>
+                        <ui:Button Grid.Row="4"
+                                   Content="移除"
+                                   Appearance="Secondary"
+                                   HorizontalAlignment="Right"
+                                   MinWidth="72"
+                                   Click="RemoveBlackListButton_Click" />
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.Row="8" Grid.ColumnSpan="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="RulePathComboBox"
+                              IsEditable="True"
+                              MinWidth="260" />
+                    <ui:Button Grid.Column="2"
+                               Content="加入白名单"
+                               Appearance="Primary"
+                               MinWidth="92"
+                               Click="AddWhiteListButton_Click" />
+                    <ui:Button Grid.Column="4"
+                               Content="加入黑名单"
+                               Appearance="Secondary"
+                               MinWidth="92"
+                               Click="AddBlackListButton_Click" />
+                </Grid>
+            </Grid>
+        </ui:Card>
+
+        <Grid Grid.Row="2" Margin="14,0,14,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <ui:Button Content="取消"
+                       Appearance="Secondary"
+                       MinWidth="76"
+                       Margin="0,0,8,0"
+                       Click="CancelButton_Click" />
+            <ui:Button Content="保存"
+                       Appearance="Primary"
+                       MinWidth="76"
+                       Click="SaveButton_Click" />
+            </StackPanel>
+        </Grid>
+        <ui:SnackbarPresenter x:Name="SnackbarPresenter"
+                              Grid.RowSpan="3"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Bottom"
+                              Margin="14" />
+    </Grid>
+</ui:FluentWindow>
