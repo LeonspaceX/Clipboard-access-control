@@ -29,6 +29,8 @@ public sealed class AppSettings
 
     public AppThemeMode ThemeMode { get; set; } = AppThemeMode.System;
 
+    public bool AutoAllowOnUnchangedClipboard { get; set; }
+
     public List<string> WhiteListPaths { get; } = new();
 
     public List<string> BlackListPaths { get; } = new();
@@ -56,14 +58,10 @@ public sealed class AppSettings
 
             ProcessDisplayMode = loaded.ProcessDisplayMode;
             ThemeMode = loaded.ThemeMode;
+            AutoAllowOnUnchangedClipboard = loaded.AutoAllowOnUnchangedClipboard;
             ReplaceList(WhiteListPaths, loaded.WhiteListPaths ?? []);
             ReplaceList(BlackListPaths, loaded.BlackListPaths ?? []);
             ReplaceList(KnownPaths, loaded.KnownPaths ?? []);
-            RememberedChoices.Clear();
-            foreach (var choice in loaded.RememberedChoices ?? [])
-            {
-                RememberedChoices[choice.Key] = choice.Value;
-            }
         }
         catch (Exception ex)
         {
@@ -89,10 +87,10 @@ public sealed class AppSettings
             data = new AppSettingsData(
                 ProcessDisplayMode,
                 ThemeMode,
+                AutoAllowOnUnchangedClipboard,
                 WhiteListPaths.ToArray(),
                 BlackListPaths.ToArray(),
-                KnownPaths.ToArray(),
-                new Dictionary<string, ClipboardDecision>(RememberedChoices, StringComparer.OrdinalIgnoreCase));
+                KnownPaths.ToArray());
         }
 
         var json = JsonSerializer.Serialize(data, JsonOptions);
@@ -131,8 +129,6 @@ public sealed class AppSettings
         {
             RememberedChoices[path] = decision;
         }
-
-        Save(applyTheme: false);
     }
 
     public void ClearRememberedChoices()
@@ -141,8 +137,6 @@ public sealed class AppSettings
         {
             RememberedChoices.Clear();
         }
-
-        Save(applyTheme: false);
     }
 
     public void AddKnownPath(string path)
@@ -288,8 +282,8 @@ public sealed class AppSettings
     private sealed record AppSettingsData(
         ProcessDisplayMode ProcessDisplayMode,
         AppThemeMode ThemeMode,
+        bool AutoAllowOnUnchangedClipboard,
         string[] WhiteListPaths,
         string[] BlackListPaths,
-        string[] KnownPaths,
-        Dictionary<string, ClipboardDecision> RememberedChoices);
+        string[] KnownPaths);
 }

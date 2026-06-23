@@ -51,6 +51,9 @@ internal static partial class NativeMethods
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool EnumWindows(EnumWindowsProc callback, nint lParam);
 
+    [DllImport("user32.dll", SetLastError = false)]
+    public static extern uint GetClipboardSequenceNumber();
+
     public static string? QueryProcessPath(uint processId)
     {
         const uint ProcessQueryLimitedInformation = 0x1000;

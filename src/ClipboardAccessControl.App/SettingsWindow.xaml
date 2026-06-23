@@ -27,7 +27,9 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="14" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="18" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="10" />
                     <RowDefinition Height="*" />
@@ -58,14 +60,23 @@
                     <ComboBoxItem Content="深色模式" Tag="Dark" />
                 </ComboBox>
 
-                <ui:Button Grid.Row="4"
+                <TextBlock Grid.Row="4"
+                           Text="未变自动放行"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+                <ui:ToggleSwitch x:Name="AutoAllowToggle"
+                                 Grid.Row="4"
+                                 Grid.Column="1"
+                                 HorizontalAlignment="Left" />
+
+                <ui:Button Grid.Row="6"
                            Grid.Column="1"
                            Content="清空记住的选择"
                            Appearance="Secondary"
                            HorizontalAlignment="Left"
                            Click="ClearRememberedChoicesButton_Click" />
 
-                <Grid Grid.Row="6" Grid.ColumnSpan="2">
+                <Grid Grid.Row="8" Grid.ColumnSpan="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="12" />
@@ -125,7 +136,7 @@
                     </Grid>
                 </Grid>
 
-                <Grid Grid.Row="8" Grid.ColumnSpan="2">
+                <Grid Grid.Row="10" Grid.ColumnSpan="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="8" />

@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Interop;
 using ClipboardAccessControl.App.Protocol;
+using ClipboardAccessControl.App.Win32;
 
 namespace ClipboardAccessControl.App.Services;
 
@@ -11,6 +12,21 @@ internal sealed class ApprovalCoordinator
 
     private sealed record ApprovalResult(ClipboardDecision Decision, bool ExplicitAllow, bool ExplicitDeny, bool RememberChoice);
 
+    private sealed record UnchangedCacheKey(string Path, string ApiName);
+
+    private sealed class PathApiComparer : IEqualityComparer<UnchangedCacheKey>
+    {
+        public bool Equals(UnchangedCacheKey? x, UnchangedCacheKey? y)
+            => x is not null && y is not null
+               && string.Equals(x.Path, y.Path, StringComparison.OrdinalIgnoreCase)
+               && string.Equals(x.ApiName, y.ApiName, StringComparison.Ordinal);
+
+        public int GetHashCode(UnchangedCacheKey obj)
+            => HashCode.Combine(
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Path),
+                StringComparer.Ordinal.GetHashCode(obj.ApiName));
+    }
+
     private readonly AppLog _log;
     private readonly ProcessDisplayNameProvider _displayNameProvider;
     private readonly AppSettings _settings;
@@ -18,6 +34,7 @@ internal sealed class ApprovalCoordinator
     private readonly SemaphoreSlim _approvalQueue = new(1, 1);
     private readonly Dictionary<string, int> _requestCounts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Task<ApprovalResult>> _pendingByPath = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<UnchangedCacheKey, uint> _unchangedCache = new(new PathApiComparer());
 
     public ApprovalCoordinator(AppLog log, ProcessDisplayNameProvider displayNameProvider, AppSettings settings)
     {
@@ -62,6 +79,12 @@ internal sealed class ApprovalCoordinator
                 return Task.FromResult(rememberedDecision);
             }
 
+            if (_settings.AutoAllowOnUnchangedClipboard && TryHitUnchangedCache(path, request.ApiName))
+            {
+                _log.Info($"剪贴板未变自动放行: {identity.DisplayName}, {request.ApiName}");
+                return Task.FromResult(ClipboardDecision.Allow);
+            }
+
             if (_pendingByPath.TryGetValue(path, out var pending))
             {
                 _log.Info($"已有审批窗口，串行等待: {identity.DisplayName}");
@@ -69,7 +92,7 @@ internal sealed class ApprovalCoordinator
             }
 
             showRememberChoice = requestCount >= 2;
-            task = AskUserQueuedAsync(identity, showRememberChoice, cancellationToken);
+            task = AskUserQueuedAsync(identity, request.ApiName, showRememberChoice, cancellationToken);
             _pendingByPath[path] = task;
             _ = task.ContinueWith(completed => FinishPending(path, completed), TaskScheduler.Default);
         }
@@ -83,18 +106,46 @@ internal sealed class ApprovalCoordinator
         return result.Decision;
     }
 
-    private async Task<ApprovalResult> AskUserQueuedAsync(ProcessIdentity process, bool showRememberChoice, CancellationToken cancellationToken)
+    private async Task<ApprovalResult> AskUserQueuedAsync(ProcessIdentity process, string apiName, bool showRememberChoice, CancellationToken cancellationToken)
     {
         await _approvalQueue.WaitAsync(cancellationToken);
         try
         {
             using var uiTimeout = new CancellationTokenSource(UiPhaseTimeout);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, uiTimeout.Token);
-            return await AskUserAsync(process, showRememberChoice, linked.Token);
+            return await AskUserAsync(process, apiName, showRememberChoice, linked.Token);
         }
         finally
         {
             _approvalQueue.Release();
+        }
+    }
+
+    private bool TryHitUnchangedCache(string path, string apiName)
+    {
+        var seq = NativeMethods.GetClipboardSequenceNumber();
+        if (seq == 0)
+        {
+            return false;
+        }
+
+        lock (_gate)
+        {
+            return _unchangedCache.TryGetValue(new UnchangedCacheKey(path, apiName), out var cached) && cached == seq;
+        }
+    }
+
+    private void UpdateUnchangedCache(string path, string apiName)
+    {
+        var seq = NativeMethods.GetClipboardSequenceNumber();
+        if (seq == 0)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _unchangedCache[new UnchangedCacheKey(path, apiName)] = seq;
         }
     }
 
@@ -114,7 +165,7 @@ internal sealed class ApprovalCoordinator
         return null;
     }
 
-    private async Task<ApprovalResult> AskUserAsync(ProcessIdentity process, bool showRememberChoice, CancellationToken cancellationToken)
+    private async Task<ApprovalResult> AskUserAsync(ProcessIdentity process, string apiName, bool showRememberChoice, CancellationToken cancellationToken)
     {
         _log.Info($"请求审批: {process.DisplayName} ({process.ProcessId})");
         try
@@ -131,6 +182,10 @@ internal sealed class ApprovalCoordinator
             }
             else if (result.ExplicitAllow)
             {
+                if (_settings.AutoAllowOnUnchangedClipboard)
+                {
+                    UpdateUnchangedCache(process.Path, apiName);
+                }
                 _log.Info($"用户允许: {process.DisplayName}");
             }
             else if (result.ExplicitDeny)

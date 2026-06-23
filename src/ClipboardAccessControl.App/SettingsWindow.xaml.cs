@@ -23,6 +23,7 @@ public partial class SettingsWindow : FluentWindow
         _isInitializing = true;
         SelectItemByTag(DisplayModeComboBox, _settings.ProcessDisplayMode.ToString());
         SelectItemByTag(ThemeModeComboBox, _settings.ThemeMode.ToString());
+        AutoAllowToggle.IsChecked = _settings.AutoAllowOnUnchangedClipboard;
         RefreshRuleLists();
         _isInitializing = false;
         _snackbarService.SetSnackbarPresenter(SnackbarPresenter);
@@ -43,6 +44,8 @@ public partial class SettingsWindow : FluentWindow
         {
             _settings.ThemeMode = parsedThemeMode;
         }
+
+        _settings.AutoAllowOnUnchangedClipboard = AutoAllowToggle.IsChecked == true;
 
         _settings.Save();
         _saved = true;
