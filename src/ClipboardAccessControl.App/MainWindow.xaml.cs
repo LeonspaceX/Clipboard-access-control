@@ -12,6 +12,7 @@ public partial class MainWindow : FluentWindow
     private readonly AppLog _log;
     private bool _isClosing;
     private bool _allowClose;
+    private bool _forceClose;
     private bool _operationInProgress;
 
     public MainWindow(AppLog log, HookHostManager hookHostManager)
@@ -24,6 +25,12 @@ public partial class MainWindow : FluentWindow
         Closing += MainWindow_Closing;
         RefreshLogText();
         UpdateHookState();
+    }
+
+    public void RequestExit()
+    {
+        _forceClose = true;
+        Close();
     }
 
     private void LogEntries_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -83,7 +90,7 @@ public partial class MainWindow : FluentWindow
 
     private void ExitButton_Click(object sender, RoutedEventArgs e)
     {
-        Close();
+        RequestExit();
     }
 
     private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -91,6 +98,13 @@ public partial class MainWindow : FluentWindow
         if (_allowClose)
         {
             _log.Entries.CollectionChanged -= LogEntries_CollectionChanged;
+            return;
+        }
+
+        if (!_forceClose)
+        {
+            e.Cancel = true;
+            Hide();
             return;
         }
 

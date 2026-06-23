@@ -11,50 +11,22 @@ public partial class SettingsWindow : FluentWindow
 {
     private readonly AppSettings _settings;
     private readonly SnackbarService _snackbarService = new();
-    private readonly AppThemeMode _originalThemeMode;
     private bool _isInitializing;
-    private bool _saved;
 
     public SettingsWindow(AppSettings settings)
     {
         InitializeComponent();
         _settings = settings;
-        _originalThemeMode = _settings.ThemeMode;
         _isInitializing = true;
         SelectItemByTag(DisplayModeComboBox, _settings.ProcessDisplayMode.ToString());
         SelectItemByTag(ThemeModeComboBox, _settings.ThemeMode.ToString());
         AutoAllowToggle.IsChecked = _settings.AutoAllowOnUnchangedClipboard;
+        LaunchOnStartupToggle.IsChecked = StartupHelper.IsEnabled();
         RefreshRuleLists();
         _isInitializing = false;
         _snackbarService.SetSnackbarPresenter(SnackbarPresenter);
         _snackbarService.DefaultTimeOut = TimeSpan.FromSeconds(2);
         Closed += SettingsWindow_Closed;
-    }
-
-    private void SaveButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (TryGetSelectedTag(DisplayModeComboBox, out var displayMode) &&
-            Enum.TryParse<ProcessDisplayMode>(displayMode, out var parsedDisplayMode))
-        {
-            _settings.ProcessDisplayMode = parsedDisplayMode;
-        }
-
-        if (TryGetSelectedTag(ThemeModeComboBox, out var themeMode) &&
-            Enum.TryParse<AppThemeMode>(themeMode, out var parsedThemeMode))
-        {
-            _settings.ThemeMode = parsedThemeMode;
-        }
-
-        _settings.AutoAllowOnUnchangedClipboard = AutoAllowToggle.IsChecked == true;
-
-        _settings.Save();
-        _saved = true;
-        Close();
-    }
-
-    private void CancelButton_Click(object sender, RoutedEventArgs e)
-    {
-        Close();
     }
 
     private void ClearRememberedChoicesButton_Click(object sender, RoutedEventArgs e)
@@ -117,16 +89,42 @@ public partial class SettingsWindow : FluentWindow
         if (TryGetSelectedTag(ThemeModeComboBox, out var themeMode) &&
             Enum.TryParse<AppThemeMode>(themeMode, out var parsedThemeMode))
         {
+            _settings.ThemeMode = parsedThemeMode;
             AppSettings.ApplyTheme(parsedThemeMode);
+        }
+    }
+
+    private void LaunchOnStartupToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        var enabled = LaunchOnStartupToggle.IsChecked == true;
+        if (!StartupHelper.TrySetEnabled(enabled))
+        {
+            _snackbarService.Show("设置开机自启失败", string.Empty, ControlAppearance.Danger, null, TimeSpan.FromSeconds(2));
+            LaunchOnStartupToggle.IsChecked = StartupHelper.IsEnabled();
         }
     }
 
     private void SettingsWindow_Closed(object? sender, EventArgs e)
     {
-        if (!_saved)
+        if (TryGetSelectedTag(DisplayModeComboBox, out var displayMode) &&
+            Enum.TryParse<ProcessDisplayMode>(displayMode, out var parsedDisplayMode))
         {
-            AppSettings.ApplyTheme(_originalThemeMode);
+            _settings.ProcessDisplayMode = parsedDisplayMode;
         }
+
+        if (TryGetSelectedTag(ThemeModeComboBox, out var themeMode) &&
+            Enum.TryParse<AppThemeMode>(themeMode, out var parsedThemeMode))
+        {
+            _settings.ThemeMode = parsedThemeMode;
+        }
+
+        _settings.AutoAllowOnUnchangedClipboard = AutoAllowToggle.IsChecked == true;
+        _settings.Save();
     }
 
     private void RefreshRuleLists()

@@ -12,7 +12,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0"
@@ -21,7 +20,7 @@
                      ShowMaximize="False"
                      ShowMinimize="False" />
 
-        <ui:Card Grid.Row="1" Margin="14,8,14,12" Padding="16">
+        <ui:Card Grid.Row="1" Margin="14,8,14,14" Padding="16">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -30,6 +29,8 @@
                     <RowDefinition Height="14" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="10" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="10" />
                     <RowDefinition Height="*" />
@@ -69,14 +70,22 @@
                                  Grid.Column="1"
                                  HorizontalAlignment="Left" />
 
-                <ui:Button Grid.Row="6"
+                <TextBlock Grid.Row="6" Text="开机自启" VerticalAlignment="Center" />
+                <ui:ToggleSwitch x:Name="LaunchOnStartupToggle"
+                                 Grid.Row="6"
+                                 Grid.Column="1"
+                                 HorizontalAlignment="Left"
+                                 Checked="LaunchOnStartupToggle_Changed"
+                                 Unchecked="LaunchOnStartupToggle_Changed" />
+
+                <ui:Button Grid.Row="8"
                            Grid.Column="1"
                            Content="清空记住的选择"
                            Appearance="Secondary"
                            HorizontalAlignment="Left"
                            Click="ClearRememberedChoicesButton_Click" />
 
-                <Grid Grid.Row="8" Grid.ColumnSpan="2">
+                <Grid Grid.Row="10" Grid.ColumnSpan="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="12" />
@@ -136,7 +145,7 @@
                     </Grid>
                 </Grid>
 
-                <Grid Grid.Row="10" Grid.ColumnSpan="2">
+                <Grid Grid.Row="12" Grid.ColumnSpan="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="8" />
@@ -161,25 +170,8 @@
             </Grid>
         </ui:Card>
 
-        <Grid Grid.Row="2" Margin="14,0,14,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-            <ui:Button Content="取消"
-                       Appearance="Secondary"
-                       MinWidth="76"
-                       Margin="0,0,8,0"
-                       Click="CancelButton_Click" />
-            <ui:Button Content="保存"
-                       Appearance="Primary"
-                       MinWidth="76"
-                       Click="SaveButton_Click" />
-            </StackPanel>
-        </Grid>
         <ui:SnackbarPresenter x:Name="SnackbarPresenter"
-                              Grid.RowSpan="3"
+                              Grid.RowSpan="2"
                               HorizontalAlignment="Stretch"
                               VerticalAlignment="Bottom"
                               Margin="14" />

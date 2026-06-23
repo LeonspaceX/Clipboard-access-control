@@ -32,7 +32,7 @@ public partial class App : System.Windows.Application
         var mainWindow = new MainWindow(_log, _hookHostManager);
         MainWindow = mainWindow;
         mainWindow.Show();
-        _trayIcon = new TrayIconService(mainWindow, _hookHostManager, _settings, _log, () => mainWindow.Close());
+        _trayIcon = new TrayIconService(mainWindow, _hookHostManager, _settings, _log, () => mainWindow.RequestExit());
 
         _pipeServer.Start();
         _hookHostManager.Start();
