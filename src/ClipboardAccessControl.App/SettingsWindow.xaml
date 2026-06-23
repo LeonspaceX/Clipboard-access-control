@@ -61,7 +61,7 @@
                 </ComboBox>
 
                 <TextBlock Grid.Row="4"
-                           Text="未变自动放行"
+                           Text="放行内容无变化的剪贴板"
                            VerticalAlignment="Center"
                            TextWrapping="Wrap" />
                 <ui:ToggleSwitch x:Name="AutoAllowToggle"
